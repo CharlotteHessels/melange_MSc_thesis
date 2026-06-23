@@ -442,9 +442,9 @@ if __name__=="__main__":
                              'Mean elevation (m) per window (' + str(window_size) + 'x' + str(window_size) +'m)', 
                              locations_dict, packing_fraction, volume)
     
-        #plot_ice_detected(mean_ice_detected, file_name, window_size, title='Number of ice types detected using mean window values')
-        #plot_binned_means(mean_grid, file_name, window_size)
-        #plot_mean_violin_global(mean_grid, window_size, file_name)
+        plot_ice_detected(mean_ice_detected, file_name, window_size, title='Number of ice types detected using mean window values')
+        plot_binned_means(mean_grid, file_name, window_size)
+        plot_mean_violin_global(mean_grid, window_size, file_name)
         
         print(file_name)
         print(mean_ice_detected)
