@@ -73,7 +73,7 @@ def plot_violins_all_new(data, file_name, plot_title, location_dict, packing_fra
     
     location = next((key for key, values in location_dict.items() if file_name in values), None)
     fig.suptitle(
-        file_name + ' - ' , #+ location,
+        file_name + ' - ' + location,
         fontsize=18,
         fontweight='bold',
         y=0.95
@@ -403,10 +403,10 @@ def plot_ice_detected(data, file_name, window_size, title):
 if __name__=="__main__":
     window_size = 5 # meters
     min_valid_fraction = 0.9  # filter windows with this fraction of nan values
-    glacier = 'Melville' # for the arcticdem analysis, turn off location in the violin plot function!!
+    glacier = 'Farquhar' # for the arcticdem analysis, turn off location in the violin plot function!!
 
-    #input_directory = Path('./cleaned_data/no_outliers/')
-    input_directory = Path('./arcticdem/' + glacier + '/')
+    input_directory = Path('./cleaned_data/no_outliers/')
+    #input_directory = Path('./arcticdem/' + glacier + '/')
     file_dir = (file for file in input_directory.iterdir() if file.is_file())
     iceberg_stats = {}
 
@@ -426,8 +426,8 @@ if __name__=="__main__":
     for file in file_dir:
         height, width, n_rows, n_cols, window_pixels, file_name = get_file_details(file, window_size)
         stats = get_window_stats(file, height, width, n_rows, n_cols, window_pixels)
-        #np.save('./stats/no_outliers/'+ str(window_size) + 'm/' + file_name + '.npy', stats)
-        np.save('./stats/arcticdem_analysis/'+ str(window_size) + 'm/' + file_name + '.npy', stats)
+        np.save('./stats/no_outliers/'+ str(window_size) + 'm/' + file_name + '.npy', stats)
+        #np.save('./stats/arcticdem_analysis/'+ str(window_size) + 'm/' + file_name + '.npy', stats)
         mean_grid = stats['mean']
         std_grid = stats['std']
         min_grid = stats['min']
@@ -442,9 +442,9 @@ if __name__=="__main__":
                              'Mean elevation (m) per window (' + str(window_size) + 'x' + str(window_size) +'m)', 
                              locations_dict, packing_fraction, volume)
     
-        plot_ice_detected(mean_ice_detected, file_name, window_size, title='Number of ice types detected using mean window values')
-        plot_binned_means(mean_grid, file_name, window_size)
-        plot_mean_violin_global(mean_grid, window_size, file_name)
+        #plot_ice_detected(mean_ice_detected, file_name, window_size, title='Number of ice types detected using mean window values')
+        #plot_binned_means(mean_grid, file_name, window_size)
+        #plot_mean_violin_global(mean_grid, window_size, file_name)
         
         print(file_name)
         print(mean_ice_detected)
@@ -452,7 +452,7 @@ if __name__=="__main__":
         print('Volume mean m3:', volume) # to show that packing fraction and mean volume can be different??
         print('Total area (m2):', area)
         
-    #file = open('./stats/iceberg_stats_' + str(window_size) + '.txt','wt')
-    file = open('./stats/A_iceberg_stats_' + glacier + '_' + str(window_size) + '.txt','wt')
+    file = open('./stats/iceberg_stats_' + str(window_size) + '.txt','wt')
+    #file = open('./stats/A_iceberg_stats_' + glacier + '_' + str(window_size) + '.txt','wt')
     file.write(str(iceberg_stats))
     file.close()
