@@ -1,7 +1,8 @@
 '''
 @author = Charlotte Hessels
 date = June 2026
-This file plots the elevation distributions from a glacier sorted by distance from the terminus including packing fraction and summary statistics
+This file plots the elevation distributions from a glacier sorted by distance from the terminus including packing fraction and summary statistics.
+Next to this, the fjord width for a given glacier can be plotted when given a list with distances.
 '''
 import ast
 from pathlib import Path
@@ -223,12 +224,131 @@ def plot_all_mean_dists(input_directory, glacier, packing_fraction_dict,window_s
 
     print(f"Saved figure to: {output_path}")
 
+
+def plot_fjord_widths(widths_dict, fjord_end_dict, glacier, window_size):
+    if glacier not in widths_dict:
+        raise ValueError(f"{glacier} not found in widths_dict")
+
+    if glacier not in fjord_end_dict:
+        raise ValueError(f"{glacier} not found in fjord_end_dict")
+
+    widths = np.array(widths_dict[glacier])
+
+    # Last point inside confined fjord
+    fjord_end = fjord_end_dict[glacier]
+
+    # x positions (same as violin plots)
+    x = np.arange(1, len(widths) + 1)
+
+    # distance labels (0, 0.5, 1.0, ...)
+    x_labels = np.arange(len(widths)) * 0.5
+
+    fig, ax = plt.subplots(figsize=(12, 4))
+
+    # -----------------------------
+    # Shade open-water region
+    # -----------------------------
+    ax.axvspan(
+        fjord_end + 1.5,
+        len(widths) + 0.5,
+        color="0.95",
+        zorder=0
+    )
+
+    # -----------------------------
+    # Plot fjord section only
+    # -----------------------------
+    ax.plot(
+        x[:fjord_end + 1],
+        widths[:fjord_end + 1],
+        color="black",
+        linewidth=2,
+        marker="o",
+        markersize=4
+    )
+
+    # -----------------------------
+    # Fjord mouth indicator
+    # -----------------------------
+    ax.axvline(
+        x=fjord_end + 1.5,
+        color="gray",
+        linestyle="--",
+        linewidth=1.5
+    )
+
+    ax.text(
+        fjord_end + 1.58,
+        ax.get_ylim()[1] * 0.97,
+        "Fjord mouth",
+        rotation=90,
+        color="gray",
+        fontsize=9,
+        ha="left",
+        va="top"
+    )
+
+    # -----------------------------
+    # Axes
+    # -----------------------------
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{d:g}" for d in x_labels])
+
+    ax.set_xlabel("Distance from terminus (km)")
+    ax.set_ylabel("Fjord width (m)")
+
+    ax.set_title(f"{glacier} fjord width profile")
+
+    # -----------------------------
+    # Style
+    # -----------------------------
+    ax.grid(True, axis="y", alpha=0.3)
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    plt.tight_layout()
+
+    output_path = (
+        f"./figures/arcticdem/"
+        f"{glacier}_fjord_width.png"
+    )
+
+    plt.savefig(
+        output_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+
+    print(f"Saved figure to: {output_path}")
+
+
 if __name__=="__main__":
     window_size = 5 # meters
-    glacier = 'Farquhar'
+    glacier = 'Tracy'
+
+    widths_dict = {
+    "Farquhar": [
+        2005,2326,2826,3157,3236,2599,3079,20000,21657
+    ],
+
+    "Melville": [
+        1486,1740,1821,1967,2195,2758,3060,3472,3837,20059
+    ],
+
+    "Tracy": [
+        3994,3987,4029,4046,4053,4052,4186,4275,4408,4529,4697,4868,4917,10334,18269,20242,19900,19864,19549,18504
+    ]
+    }
+    fjord_end_dict = {
+        "Farquhar": 6, 
+        "Melville": 8,
+         "Tracy": 12
+    }
 
     input_path = Path('./stats/arcticdem_analysis/' + str(window_size) + 'm/' + glacier + '/')
-    #input_path = Path('./stats/arcticdem_analysis/' + str(window_size) + 'm/')
 
     iceberg_stats_path = './stats/A_iceberg_stats_' + glacier + '_' + str(window_size)+'.txt'
     
@@ -236,6 +356,7 @@ if __name__=="__main__":
         text = file.read()
     text = re.sub(r"np\.int64\((\d+)\)", r"\1", text)
     iceberg_stats = ast.literal_eval(text)
-
-    plot_all_mean_dists(input_path, glacier, iceberg_stats, window_size)
     
+    plot_fjord_widths(widths_dict, fjord_end_dict, glacier, window_size)
+    plot_all_mean_dists(input_path, glacier, iceberg_stats, window_size)
+
