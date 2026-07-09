@@ -1,4 +1,4 @@
-# Thickness vs. packing fraction: Novel UAV measurements and Earth Observation data to assess mélange and influences on calving processes in NW Greenland
+# Thickness vs. packing fraction: Novel UAV measurements and Earth Observation data to assess ice mélange and influences on glacier calving processes in NW Greenland
 Code developed during my MSc thesis regarding ice mélange. Each file will shortly be described below. All code, ideas and algorithms are my own, except when referenced and except the plotting functions, which were created with the help of generative AI to create appropriate layout of plots.
 
 ## doming_correction.py
